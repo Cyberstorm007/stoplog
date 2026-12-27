@@ -28,3 +28,8 @@ Availability is the fraction of the full window without a logged outage. Missing
 ## Contribute
 
 A useful extension is a separate operating calendar for each machine. Include tests for shifts spanning midnight. See [contributing](CONTRIBUTING.md). MIT license.
+
+
+## Find simultaneous downtime
+
+Append `--concurrent 2` to the example. The motor and pump overlap for 600 seconds. Each machine counts once even with duplicate tickets. The calculation respects window clipping and treats touching intervals on different machines as non-overlapping.

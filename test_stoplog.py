@@ -37,3 +37,16 @@ class Availability(unittest.TestCase):
             report((10, 8))
         with self.assertRaises(ValueError):
             summarize([], at(5), at(5))
+
+
+class AdditionalCoverage(unittest.TestCase):
+    def test_overlap(self):
+        from stoplog import concurrent
+        rows = [("A",at(1),at(4)), ("A",at(1),at(3)), ("B",at(2),at(5))]
+        result = summarize(rows, at(0), at(6))
+        self.assertEqual(concurrent(result["equipment"], 2)["affected_seconds"], 7200)
+
+    def test_touch(self):
+        from stoplog import concurrent
+        result = summarize([("A",at(1),at(2)), ("B",at(2),at(3))], at(0), at(4))
+        self.assertEqual(concurrent(result["equipment"], 2)["peak_assets"], 1)

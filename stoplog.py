@@ -13,6 +13,27 @@ def utc(text):
     return dt.astimezone(timezone.utc)
 
 
+def concurrent(equipment, minimum):
+    """Sweep already merged, clipped intervals so each asset counts once."""
+    if minimum < 1:
+        raise ValueError("minimum affected assets must be positive")
+    changes = {}
+    for record in equipment.values():
+        for a, b in record["intervals_utc"]:
+            for t, delta in [(utc(a), 1), (utc(b), -1)]:
+                changes[t] = changes.get(t, 0) + delta
+    count = peak = 0
+    elapsed = 0.0
+    previous = None
+    for stamp, delta in sorted(changes.items()):
+        if previous is not None and count >= minimum:
+            elapsed += (stamp - previous).total_seconds()
+        count += delta
+        peak = max(peak, count)
+        previous = stamp
+    return dict(minimum=minimum, affected_seconds=elapsed, peak_assets=peak)
+
+
 def summarize(rows, start, end, assets=()):
     left, right = utc(start), utc(end)
     window = (right - left).total_seconds()
@@ -52,12 +73,16 @@ if __name__ == "__main__":
     parser.add_argument("--start", required=True)
     parser.add_argument("--end", required=True)
     parser.add_argument("--asset", action="append", default=[])
+    parser.add_argument("--concurrent", type=int, metavar="MINIMUM")
     args = parser.parse_args()
     try:
         with open(args.csv, encoding="utf-8-sig", newline="") as stream:
             rows = csv.reader(stream, strict=True)
             if next(rows, []) != ["asset", "start", "end"]:
                 raise ValueError("expected asset,start,end header")
-            print(json.dumps(summarize(rows, args.start, args.end, args.asset), indent=2))
+            result = summarize(rows, args.start, args.end, args.asset)
+            if args.concurrent is not None:
+                result["concurrent"] = concurrent(result["equipment"], args.concurrent)
+            print(json.dumps(result, indent=2))
     except (OSError, ValueError, OverflowError, csv.Error) as error:
         parser.error(str(error))
