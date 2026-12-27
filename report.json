@@ -1,0 +1,33 @@
+{
+  "window_seconds": 3600.0,
+  "equipment": {
+    "fan": {
+      "outages": 0,
+      "downtime_seconds": 0,
+      "availability_percent": 100.0,
+      "intervals_utc": []
+    },
+    "motor": {
+      "outages": 1,
+      "downtime_seconds": 2700.0,
+      "availability_percent": 25.0,
+      "intervals_utc": [
+        [
+          "2026-01-01T09:00:00+00:00",
+          "2026-01-01T09:45:00+00:00"
+        ]
+      ]
+    },
+    "pump": {
+      "outages": 1,
+      "downtime_seconds": 600.0,
+      "availability_percent": 83.333333,
+      "intervals_utc": [
+        [
+          "2026-01-01T09:00:00+00:00",
+          "2026-01-01T09:10:00+00:00"
+        ]
+      ]
+    }
+  }
+}
