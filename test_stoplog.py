@@ -1,3 +1,4 @@
+# Cyberstorm007 | github.com/Cyberstorm007
 import unittest
 from stoplog import summarize
 

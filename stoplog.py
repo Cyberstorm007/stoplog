@@ -1,3 +1,4 @@
+# Cyberstorm007 | github.com/Cyberstorm007
 """Compute availability from incident intervals without double counting."""
 import argparse
 import csv
